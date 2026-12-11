@@ -61,6 +61,12 @@ def write_entry(text, path=OUTPUT_PATH):
 def main():
     """Write the confession and report what was written."""
     path = write_entry(ENTRY)
+    # Read it back and validate the round trip, so a bad write is caught here.
+    with open(path, encoding="utf-8") as handle:
+        written = handle.read()
+    problems = validate(written)
+    if problems:
+        raise ValueError("round-trip check failed: " + "; ".join(problems))
     print("Wrote %d characters to %s" % (len(ENTRY), path))
     print(ENTRY)
     return 0
